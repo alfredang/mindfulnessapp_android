@@ -9,16 +9,17 @@ This is a faithful native Android port of the iOS app
 [alfredang/mindfulnessapp](https://github.com/alfredang/mindfulnessapp) — same single screen,
 same guided narration, same dark-teal look.
 
-![Google Play](https://img.shields.io/badge/Google%20Play-In%20review-FBBC04?logo=googleplay&logoColor=white)
+[![Get it on Google Play](https://img.shields.io/badge/Google%20Play-Get%20it%20now-34A853?logo=googleplay&logoColor=white)](https://play.google.com/store/apps/details?id=com.tertiaryinfotech.mindfulnessapp)
 
-> **Status:** submitted to the Google Play Console as **Tertiary Mindfulness**
-> (`com.alfredang.mindfulnesspractice`) — currently **in review** on the closed-testing track.
+> **Live on Google Play** as **Tertiary Mindfulness** (`com.tertiaryinfotech.mindfulnessapp`) —
+> **[Get it on Google Play →](https://play.google.com/store/apps/details?id=com.tertiaryinfotech.mindfulnessapp)**
 
 ![Mindfulness — practice screen](screenshot.png)
 
 ## Tech Stack
 
 ![Android](https://img.shields.io/badge/Android-8.0%2B%20(API%2026)-3DDC84?logo=android&logoColor=white)
+![Target SDK](https://img.shields.io/badge/target%20SDK-36-3DDC84?logo=android&logoColor=white)
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.0-7F52FF?logo=kotlin&logoColor=white)
 ![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-4285F4?logo=jetpackcompose&logoColor=white)
 ![Material 3](https://img.shields.io/badge/Material%203-757575?logo=materialdesign&logoColor=white)
@@ -70,7 +71,7 @@ from `local.properties` (gitignored).
 
 # install + run on a connected device / emulator
 adb install -r app/build/outputs/apk/debug/app-debug.apk
-adb shell am start -n com.alfredang.mindfulnesspractice/.MainActivity
+adb shell am start -n com.tertiaryinfotech.mindfulnessapp/com.alfredang.mindfulnesspractice.MainActivity
 ```
 
 ## Release signing & Play Store
