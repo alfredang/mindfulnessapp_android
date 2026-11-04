@@ -5,6 +5,8 @@ calm, soothing female voice guiding your breath, playing locally on your phone. 
 **session length**, optionally add **background music from your own device**, and use simple
 Start / Pause / Stop controls with a scrubber. No account, no network, no data collection.
 
+<p><a href="https://play.google.com/store/apps/details?id=com.tertiaryinfotech.mindfulnessapp"><img alt="Get it on Google Play" src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" height="80"></a></p>
+
 This is a faithful native Android port of the iOS app
 [alfredang/mindfulnessapp](https://github.com/alfredang/mindfulnessapp) — same single screen,
 same guided narration, same dark-teal look.
