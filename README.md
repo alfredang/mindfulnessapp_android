@@ -1,15 +1,15 @@
 # Mindfulness (Android)
 
-A native **Android** app for practicing mindfulness — a **"Mindfulness Practice"** session with a
-calm, soothing female voice guiding your breath, playing locally on your phone. Choose your
-**session length**, optionally add **background music from your own device**, and use simple
-Start / Pause / Stop controls with a scrubber. No account, no network, no data collection.
+A native **Android** app for practicing mindfulness — **4 guided sessions × 4 voices** (English and
+中文, female and male) played locally behind **6 animated backgrounds**, with calming **background
+music** (two bundled soundtracks or your own files) and a **Music only** mode. Sessions keep playing
+when the phone is locked. No account, no network, no data collection.
 
 <p><a href="https://play.google.com/store/apps/details?id=com.tertiaryinfotech.mindfulnessapp"><img alt="Get it on Google Play" src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" height="80"></a></p>
 
 This is a faithful native Android port of the iOS app
-[alfredang/mindfulnessapp](https://github.com/alfredang/mindfulnessapp) — same single screen,
-same guided narration, same dark-teal look.
+[alfredang/mindfulnessapp](https://github.com/alfredang/mindfulnessapp) — same sessions, voices,
+backdrops and zen sage-green look (v1.2).
 
 [![Get it on Google Play](https://img.shields.io/badge/Google%20Play-Get%20it%20now-34A853?logo=googleplay&logoColor=white)](https://play.google.com/store/apps/details?id=com.tertiaryinfotech.mindfulnessapp)
 
@@ -27,40 +27,47 @@ same guided narration, same dark-teal look.
 ![Material 3](https://img.shields.io/badge/Material%203-757575?logo=materialdesign&logoColor=white)
 ![Gradle](https://img.shields.io/badge/Gradle-8.11-02303A?logo=gradle&logoColor=white)
 
-- **Kotlin / Jetpack Compose** — single-screen declarative UI (Material 3)
-- **MediaPlayer** — one player for the bundled guided voice, plus a looping background-music player
-- **Storage Access Framework** — `ACTION_OPEN_DOCUMENT` to pick background music from the device
-- **AndroidViewModel** — wall-clock session timer with auto-stop at the chosen length
+- **Kotlin / Jetpack Compose** — bottom-tab UI (Practice / Settings / Feedback / About), Material 3
+- **MediaPlayer** — intro + outro narration clips and a looping music player, on a wall-clock session timeline
+- **Foreground service (`mediaPlayback`)** — keeps the session running with the screen locked, with Pause / Stop in the notification
+- **Compose Canvas** — six generative backdrops animated at 30 fps
+- **Storage Access Framework** — import your own audio files (device, Google Drive, …), copied into app storage
 - **Gradle (AGP 8.7)** — signed App Bundle (`.aab`) build for the Play Store
 
 ## Features
 
-- 🧘 Guided **Mindfulness Practice** meditation with a soothing female voice
-- ⏱️ **Adjustable session length** — 5 / 10 / 15 / 20 minutes
-- 🎵 **Background music** — play an audio file from your device, gently under the voice
-- ▶️ **Start / Pause / Stop** transport with a draggable progress scrubber
+- 🧘 **4 guided sessions** — Mindfulness Practice (flexible 5 / 10 / 15 / 20 min), Awareness of Breath
+  (10 and 5 min) and Just Sitting (10 min), each ending with a struck-bowl bell
+- 🗣️ **4 voices** — English female / male, 中文 女声 / 男声
+- 🎵 **Background music** — on by default with two bundled soundtracks; import your own MP3 / M4A / WAV / OGG / FLAC
+- 🎶 **Music only** — tap the music note to silence the narration and just play the soundtrack
+- 🌌 **6 animated backgrounds** — Aurora, Breathing Orb, Ripples, Starry Night, Ocean Waves, Fireflies
+- 🔒 **Keeps playing when locked** — lock-screen / notification Pause and Stop
+- ▶️ **Start ⇄ Stop** plus **Pause / Resume**, with a draggable progress scrubber
 - 📱 **Phone**, portrait, fully offline — nothing leaves the device
 
 ## Architecture
 
-The app is four Kotlin files under [`app/src/main/java/com/alfredang/mindfulnesspractice/`](app/src/main/java/com/alfredang/mindfulnesspractice/):
+Kotlin files under [`app/src/main/java/com/alfredang/mindfulnesspractice/`](app/src/main/java/com/alfredang/mindfulnesspractice/):
 
 | File | Role |
 |------|------|
-| `MainActivity.kt` | `ComponentActivity` entry; edge-to-edge `setContent { PracticeScreen() }` |
-| `PracticeScreen.kt` | The full Compose UI — title, zen image, length + music pills, scrubber, transport |
-| `PracticeViewModel.kt` | `AndroidViewModel` — voice `MediaPlayer` + looping music player; wall-clock session timer with auto-stop at the chosen length |
-| `Theme.kt` | Central color palette (dark teal) |
+| `MainActivity.kt` | Edge-to-edge entry; bottom `NavigationBar` with the four tabs |
+| `Catalog.kt` | Sessions (flexible / fixed), voices, bundled soundtracks; narration resource map |
+| `PracticeSettings.kt` | Persisted choices (session, voice, length, backdrop, music, music only) — Compose state over SharedPreferences |
+| `MusicSources.kt` | `MusicChoice`, `ResolvedMusic`, `ImportedMusic` (user files copied into app storage) |
+| `PlayerEngine.kt` | Process-wide player: intro / scheduled outro / looping music on a wall-clock timeline, fade-out, auto-stop, audio focus, wake lock |
+| `PlaybackService.kt` | `mediaPlayback` foreground service + notification (Pause / Resume, Stop) while a session is active |
+| `PracticeScreen.kt` | Practice tab — top bar (session, length, backdrop, Music only), header, scrubber, Start ⇄ Stop |
+| `SettingsScreen.kt` | Voice, live backdrop grid, music on/off + volume, soundtrack list, import |
+| `InfoScreens.kt` | Feedback (WhatsApp) and About (developer, privacy, terms, version) |
+| `Backdrops.kt` | The six Canvas backdrops |
+| `Theme.kt` | Zen sage palette (mirrors iOS `Theme.swift`) |
 
-`PracticeScreen` mirrors the player's `currentTime` into a local scrub value, gated by an
-`isScrubbing` flag so dragging the slider doesn't fight live playback updates. All visual styling
-flows from `Theme`. This mirrors the iOS app's `PracticeView` / `PracticePlayerViewModel` split
-one-to-one.
-
-> **Audio:** the guided narration (`app/src/main/res/raw/mindfulness_practice.m4a`, ~1.3 MB) is the
-> same track as the iOS app — generated from [`transcript.txt`](app/src/main/res/raw/transcript.txt)
-> with the neural on-device TTS [kyutai `pocket-tts`](https://github.com/kyutai-labs/pocket-tts)
-> (female voice "anna"), slowed + warmed + softened in ffmpeg for a calm, unhurried delivery.
+> **Audio:** the narration clips in `app/src/main/res/raw/` are copied from the iOS repo
+> (`MindfulnessPractice/Resources/audio/*.m4a`, `-` → `_`), where `scripts/generate_audio.py`
+> builds them (kyutai `pocket-tts` for English, macOS `say` for 中文, synthesised bell). Re-copy
+> them after regenerating there.
 
 ## Build & Run
 

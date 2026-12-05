@@ -27,3 +27,6 @@ shot_*.png
 *.zip
 # Source material the project was derived from — not ours to republish.
 **/reference/
+
+# Play declaration demo videos (uploaded separately, not versioned)
+*.mp4

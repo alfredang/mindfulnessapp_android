@@ -5,14 +5,18 @@ Guidance for Claude Code when working in this repository.
 ## What this app is
 
 A native **Android** (Jetpack Compose) port of the iOS app
-[alfredang/mindfulnessapp](https://github.com/alfredang/mindfulnessapp). One screen
-("Mindfulness Practice") plays a bundled guided-meditation track
-(`app/src/main/res/raw/mindfulness_practice.m4a`, a soothing female voiceover) behind a still
-zen-garden image (`app/src/main/res/drawable/practice_zen.jpg`), with a scrubber and
-Start / Pause / Stop transport. Two extra controls: a **session length** picker (5/10/15/20 min,
-drives auto-stop) and **Background Music** (pick an audio file from the device via the Storage
-Access Framework, looped quietly under the voice at volume 0.22). No login, no backend, no data
-collection — everything plays locally.
+[alfredang/mindfulnessapp](https://github.com/alfredang/mindfulnessapp) — kept at feature parity
+(v1.2): 4 sessions × 4 voices (`res/raw/<session>_<voice>[_intro|_outro].m4a`, copied from the iOS
+`Resources/audio`, `-` → `_`), 6 Canvas backdrops, two bundled soundtracks (`res/raw/*.mp3`) plus
+imported user files, **Music only** mode, Start ⇄ Stop and Pause ⇄ Resume, and Settings / Feedback /
+About tabs. Flexible sessions (`original`) are intro + scaled silence + outro landing exactly at the
+chosen length; fixed sessions are one clip. No login, no backend, no data collection.
+
+**Background playback:** `PlaybackService` is a `mediaPlayback` foreground service that runs from
+Start to Stop/end, so `PlayerEngine`'s coroutine timers (outro, fade-out, auto-stop) keep running
+with the screen locked; a partial wake lock covers silent gaps. This needs the **Foreground service
+declaration** (App content → Foreground service permissions → Media playback, with a demo video)
+in Play Console. `fgs-demo-mediaPlayback.mp4` (gitignored) is that video.
 
 ## Build & run
 
@@ -27,23 +31,14 @@ export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"  
   `app/build.gradle.kts` (`versionName`, `versionCode`, `applicationId`).
 - No third-party libraries beyond AndroidX/Compose. No tests or lint config.
 
-## Architecture (mirrors the iOS app one-to-one)
+## Architecture
 
-Four Kotlin files under `app/src/main/java/com/alfredang/mindfulnesspractice/`:
-
-- **MainActivity.kt** — `ComponentActivity`; `enableEdgeToEdge()` then `setContent { PracticeScreen() }`.
-- **PracticeScreen.kt** — the entire Compose UI (teal header, full-bleed `practice_zen`, length +
-  Background Music pills, scrubber, transport). Owns a `PracticeViewModel` via `viewModel()`;
-  mirrors `currentTime` into a local `scrubValue` gated by `isScrubbing`. The music pill uses the
-  SAF `ACTION_OPEN_DOCUMENT` picker (`rememberLauncherForActivityResult`). Styling from `Theme`.
-- **PracticeViewModel.kt** — `AndroidViewModel` with a `MediaPlayer` for the bundled voice `.m4a`
-  plus an optional looping `MediaPlayer` for background music (volume 0.22). Session timing is
-  wall-clock based (`anchorElapsedMs`/`anchorClock` over `SystemClock.elapsedRealtime`) on a 0.2s
-  coroutine ticker, so a chosen `sessionLength` longer than the voice keeps music going to the end
-  and shorter cuts it off. `selectSessionLength`, `setBackgroundMusic`, `clearBackgroundMusic`.
-  (Named `selectSessionLength`, not `setSessionLength`, to avoid clashing with the generated
-  property setter for `sessionLength`.)
-- **Theme.kt** — all colors (dark teal palette). Mirrors iOS `Theme.swift`. Change the look here.
+See the table in README.md. Key rules:
+- `PlayerEngine` and `PracticeSettings` are process singletons (`get(context)`); the UI calls
+  `engine.configure(settings)` from a `LaunchedEffect` keyed on every setting — it only applies what
+  changed, so recomposition never restarts audio.
+- Narration resources are listed explicitly in `Catalog.narration` (no `getIdentifier`).
+- Theme colours live in `Theme.kt` (mirrors iOS `Theme.swift`).
 
 ## Play Store
 
